@@ -24,18 +24,6 @@ Die hier vorgestellten philologischen Begriffe geben den aktuellen Stand der pro
 <!-- Filter Section -->
 <div class="glossary-filters" id="glossary-filters">
   <div class="filter-group">
-    <label for="module-filter">Modul:</label>
-    <select id="module-filter">
-      <option value="all">Alle Module</option>
-      <option value="Modul 1">Modul 1</option>
-      <option value="Modul 2">Modul 2</option>
-      <option value="Modul 3">Modul 3</option>
-      <option value="Modul 4">Modul 4</option>
-      <option value="Modul 5">Modul 5</option>
-    </select>
-  </div>
-  
-  <div class="filter-group">
     <label for="letter-filter">Anfangsbuchstabe:</label>
     <select id="letter-filter">
       <option value="all">Alle</option>
@@ -124,20 +112,16 @@ NEUE LOGIK: Sammle nur die neueste Version jedes Artikels
   {% if first_char == "Ö" %}{% assign first_char = "O" %}{% endif %}
   {% if first_char == "Ü" %}{% assign first_char = "U" %}{% endif %}
   
-  <div class="glossary-item" data-modules="{% for category in term.categories %}{{ category }}{% unless forloop.last %},{% endunless %}{% endfor %}" data-letter="{{ first_char }}">
+  <div class="glossary-item" data-letter="{{ first_char }}">
     <div class="glossary-item-header">
       {% comment %}Link zur Weiterleitungsseite ohne Versionsnummer{% endcomment %}
       <h3><a href="/glossar/{{ article_slug }}/">{{ term.title }}</a></h3>
-      {% if term.categories and term.categories.size > 0 %}
-        <div class="module-tags">
-          {% for category in term.categories %}
-            <span class="category-tag">{{ category }}</span>{% unless forloop.last %}, {% endunless %}
-          {% endfor %}
-        </div>
-      {% endif %}
     </div>
-    {% if term.short_definition %}
-      <p class="short-definition">{{ term.short_definition }}</p>
+    {% comment %}Satzanfang wie auf der News-Seite; eine Zwischenüberschrift am Anfang des Auszugs wird übergangen (dafür im Artikel excerpt_separator setzen){% endcomment %}
+    {% assign term_excerpt = term.excerpt %}
+    {% if term_excerpt contains "</h3>" %}{% assign term_excerpt = term_excerpt | split: "</h3>" | last %}{% endif %}
+    {% if term_excerpt %}
+      <p class="glossary-excerpt">{{ term_excerpt | strip_html | truncate: 200 }}</p>
     {% endif %}
   </div>
 {% endfor %}
@@ -190,7 +174,7 @@ NEUE LOGIK: Sammle nur die neueste Version jedes Artikels
 /* Glossary Filters */
 .glossary-filters {
   display: grid;
-  grid-template-columns: 1fr 1fr 2fr;
+  grid-template-columns: 1fr 2fr;
   gap: 1rem;
   margin-bottom: 1rem;
   padding: 1.5rem;
@@ -312,10 +296,6 @@ NEUE LOGIK: Sammle nur die neueste Version jedes Artikels
   padding-right: 1rem;
 }
 
-.module-tags {
-  flex-shrink: 0;
-}
-
 .glossary-item h3 a {
   color: #c93b22;
   text-decoration: none;
@@ -333,28 +313,11 @@ NEUE LOGIK: Sammle nur die neueste Version jedes Artikels
   display: none;
 }
 
-.short-definition {
+.glossary-excerpt {
   color: #666;
   margin: 0;
+  line-height: 1.5;
   font-style: italic;
-}
-
-.category-label {
-  font-weight: bold;
-  color: #c93b22;
-  margin-right: 0.5rem;
-}
-
-.category-tag {
-  display: inline-block;
-  background: #f0f0f0;
-  color: #555;
-  padding: 0.25rem 0.6rem;
-  margin: 0.1rem;
-  border-radius: 3px;
-  font-size: 0.8rem;
-  font-weight: 500;
-  white-space: nowrap;
 }
 </style>
 
@@ -366,7 +329,6 @@ document.addEventListener('DOMContentLoaded', function() {
   
   if (glossaryFilters) {
     const toggleBtn = document.getElementById('glossary-filter-toggle');
-    const moduleFilter = document.getElementById('module-filter');
     const letterFilter = document.getElementById('letter-filter');
     const searchInput = document.getElementById('glossary-search');
     const searchClear = document.getElementById('clear-search');
@@ -375,7 +337,6 @@ document.addEventListener('DOMContentLoaded', function() {
     const totalCounter = document.querySelector('.total-count-number');
     const termTextElement = document.querySelector('.term-count-text');
     
-    let currentModule = 'all';
     let currentLetter = 'all';
     let currentSearch = '';
     let filtersVisible = true;
@@ -419,21 +380,13 @@ document.addEventListener('DOMContentLoaded', function() {
       let visibleCount = 0;
       
       glossaryItems.forEach(item => {
-        const itemModules = item.dataset.modules || '';
         const itemLetter = item.dataset.letter;
         const itemText = item.textContent.toLowerCase();
-        
-        // Module matching: check if selected module is in the comma-separated list
-        let moduleMatch = currentModule === 'all';
-        if (!moduleMatch && itemModules) {
-          const modulesList = itemModules.split(',').map(m => m.trim());
-          moduleMatch = modulesList.includes(currentModule);
-        }
         
         const letterMatch = currentLetter === 'all' || itemLetter === currentLetter;
         const searchMatch = !currentSearch || itemText.includes(currentSearch);
         
-        const shouldShow = moduleMatch && letterMatch && searchMatch;
+        const shouldShow = letterMatch && searchMatch;
         
         item.classList.toggle('hidden', !shouldShow);
         if (shouldShow) visibleCount++;
@@ -446,14 +399,6 @@ document.addEventListener('DOMContentLoaded', function() {
       if (termTextElement) {
         termTextElement.textContent = visibleCount === 1 ? 'Begriff' : 'Begriffen';
       }
-    }
-    
-    // Module filter change
-    if (moduleFilter) {
-      moduleFilter.addEventListener('change', function() {
-        currentModule = this.value;
-        applyFilters();
-      });
     }
     
     // Letter filter change

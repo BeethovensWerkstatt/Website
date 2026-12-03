@@ -10,6 +10,7 @@ permalink: /glossar/schreibschichttextschicht/1.0.2/
 changes: Formatierung, Entfernung bold an Links
 doi_version: # TODO: DOI für Version 1.0.2 ergänzen
 doi_overview: 10.5281/zenodo.19710442
+excerpt_separator: "### Textschicht"   # Auszug für die Glossar-Übersicht: erster Abschnitt statt nur der Zwischenüberschrift
 ---
 
 ### Schreibschicht
