@@ -1,7 +1,7 @@
 ---
 layout: post
 title: Kolloquium an der Uni Bonn
-date: 2026-06-17
+date: 2026-06-18
 categories: news
 authors:
 - Beethovens Werkstatt
