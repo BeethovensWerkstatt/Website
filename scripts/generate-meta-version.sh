@@ -5,7 +5,9 @@ set -eu
 OUTPUT_PATH="${1:-_data/version.json}"
 
 metadata_from_git() {
-  git "$@" 2>/dev/null || true
+  # safe.directory: the repo is bind-mounted into the Docker container and may
+  # be owned by a different user there, which git would otherwise refuse
+  git -c safe.directory='*' "$@" 2>/dev/null || true
 }
 
 DATE="${META_VERSION_DATE:-$(metadata_from_git show -s --format='%cI' HEAD)}"
